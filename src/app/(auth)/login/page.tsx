@@ -1,0 +1,229 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Eye, EyeOff, Loader2, Newspaper, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { Playfair_Display, Source_Serif_4, Libre_Franklin } from "next/font/google";
+
+import { useAuthStore } from "@/store/auth.store";
+
+const playfair = Playfair_Display({ subsets: ["latin"], weight: ["400", "700", "900"], style: ["normal", "italic"], variable: "--font-headline", display: "swap" });
+const sourceSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const libreFranklin = Libre_Franklin({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-label", display: "swap" });
+
+const fHeadline = "font-[family-name:var(--font-headline)]";
+const fLabel = "font-[family-name:var(--font-label)]";
+const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
+const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+
+const tickerItems = [
+  "Welcome back to independent journalism",
+  "Understand the stories shaping our world",
+  "Stay curious. Stay informed.",
+  "Your daily perspective starts here",
+];
+
+const inputClass = "w-full border border-[#D5D8DE] bg-white px-4 py-3.5 text-sm text-[#202733] outline-none transition placeholder:text-[#A0A5AD] focus:border-[#14243A] focus:ring-1 focus:ring-[#14243A]";
+
+export default function LoginPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const setAuth = useAuthStore((state) => state.setAuth);
+
+  const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError("");
+    setSuccess("");
+
+    if (!API_URL) return setError("API configuration is missing.");
+    if (!email.trim() || !password) return setError("Please enter your email and password.");
+
+    try {
+      setLoading(true);
+      const response = await fetch(`${API_URL}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
+      });
+      const result = await response.json();
+    //   console.log("Login response structure:", {
+    //     keys: Object.keys(result),
+    //     dataKeys:
+    //     result.data && typeof result.data === "object" ? Object.keys(result.data): [],
+    //   });
+
+      if (!response.ok) throw new Error(result.message || "Invalid email or password.");
+       const { user, accessToken } = result.data ?? {};
+       if(!accessToken || !user){
+         throw new Error("Invalid login response from server.");
+       }
+
+      //    Authentication state
+      setAuth(user, accessToken)
+      setSuccess("You have signed in successfully.");
+      setEmail("");
+      setPassword("");
+      // Return the user to the article they originally wanted to read.
+      const params = new URLSearchParams(window.location.search);
+      const nextPath = params.get("next");
+      const redirectPath = nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/news";
+      window.location.replace(redirectPath);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <main className={`${playfair.variable} ${sourceSerif.variable} ${libreFranklin.variable} font-(family-name:--font-body) min-h-screen grid lg:grid-cols-[0.95fr_1.05fr] bg-[#F7F5F0]`}>
+      <section className="relative hidden min-h-screen flex-col justify-between overflow-hidden bg-[#14243A] px-12 py-10 lg:flex xl:px-16">
+        <div
+          className="dc-grid absolute inset-0 opacity-[0.07]"
+          style={{ backgroundImage: "linear-gradient(rgba(255,255,255,.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.3) 1px, transparent 1px)", backgroundSize: "48px 48px" }}
+        />
+        <div className="dc-orbit absolute -right-40 top-1/4 h-125 w-125 rounded-full border border-white/10">
+          <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[#C62828]" />
+        </div>
+        <div className="dc-orbit-r absolute -right-20 top-[32%] h-85 w-85 rounded-full border border-white/10">
+          <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[#D9A39D]" />
+        </div>
+
+        <header className="dc-rise relative z-10">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center bg-[#C62828]"><Newspaper className="h-6 w-6 text-white" /></div>
+            <div>
+              <p className={`${fHeadline} text-xl font-black tracking-wide text-white`}>THE DAILY CHRONICLE</p>
+              <p className={`${fLabel} flex items-center gap-2 text-[9px] font-medium tracking-[0.28em] text-white/50`}>
+                <span className="dc-live h-1.5 w-1.5 rounded-full bg-[#C62828]" />INDEPENDENT JOURNALISM
+              </p>
+            </div>
+          </div>
+        </header>
+
+        <div className="relative z-10 max-w-xl py-16">
+          <div className="mb-6 flex items-center gap-3">
+            <span className="dc-line-x h-px w-10 bg-[#C94A45]" style={delay(300)} />
+            <span className={`${fLabel} dc-rise text-[11px] font-semibold uppercase tracking-[0.25em] text-[#E5A09A]`} style={delay(400)}>Your newsroom awaits</span>
+          </div>
+
+          <h1 className={`${fHeadline} text-5xl font-black leading-[1.2] tracking-tight text-white xl:text-6xl`}>
+            <span className="block overflow-hidden pb-1"><span className="dc-reveal block" style={delay(500)}>Every story</span></span>
+            <span className="mt-2 block overflow-hidden pb-2"><span className="dc-reveal block font-normal italic text-[#D9A39D]" style={delay(750)}>deserves context.</span></span>
+          </h1>
+
+          <p className="dc-rise mt-7 max-w-md text-base leading-8 text-slate-300" style={delay(1000)}>
+            Welcome back. Continue exploring meaningful journalism, thoughtful analysis, and the stories that help you understand the world.
+          </p>
+
+          <div className="dc-rise mt-12 border-l-2 border-[#C62828] pl-6" style={delay(1200)}>
+            <p className={`${fHeadline} text-2xl italic leading-relaxed text-white/90`}>&ldquo;An informed reader sees beyond the headline.&rdquo;</p>
+            <p className={`${fLabel} mt-4 text-[10px] tracking-[0.2em] text-white/40`}>THE DAILY CHRONICLE</p>
+          </div>
+
+          <div className="dc-login-glow pointer-events-none absolute -right-8 top-1/2 h-64 w-64 rounded-full bg-[#C62828] blur-[100px]" />
+        </div>
+
+        <div className="dc-rise relative z-10 mb-6 flex items-stretch overflow-hidden border border-white/15 bg-white/4" style={delay(1500)}>
+          <div className={`${fLabel} relative z-10 flex shrink-0 items-center gap-2 bg-[#C62828] px-4 py-2 text-[10px] font-bold tracking-[0.2em] text-white`}>
+            <span className="dc-live h-1.5 w-1.5 rounded-full bg-white" />LIVE
+          </div>
+          <div className="relative flex-1 overflow-hidden">
+            <div className="dc-ticker flex w-max items-center whitespace-nowrap py-2">
+              {[...tickerItems, ...tickerItems].map((item, index) => (
+                <span key={index} className={`${fLabel} flex items-center text-[11px] tracking-wide text-white/70`}>
+                  <span className="mx-6 text-[#C94A45]">&#9632;</span>{item}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <footer className={`${fLabel} relative z-10 flex items-center justify-between border-t border-white/15 pt-6 text-[10px] font-medium tracking-wider text-white/45`}>
+          <span>INDEPENDENT. INFORMED. INSIGHTFUL.</span>
+          <span>EST. 2026</span>
+        </footer>
+      </section>
+
+      <section className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-10 lg:px-12">
+        <div className="w-full max-w-117.5">
+          <div className="dc-rise mb-9 flex items-center gap-3 lg:hidden">
+            <div className="flex h-10 w-10 items-center justify-center bg-[#C62828]"><Newspaper className="h-5 w-5 text-white" /></div>
+            <span className={`${fHeadline} text-lg font-black text-[#14243A]`}>THE DAILY CHRONICLE</span>
+          </div>
+
+          <div className="dc-rise mb-8" style={delay(100)}>
+            <Link href="/" className={`${fLabel} inline-flex items-center gap-2 text-xs font-medium text-[#737B87] transition hover:text-[#C62828]`}>
+              <ArrowRight className="h-3 w-3 rotate-180" />Back to homepage
+            </Link>
+          </div>
+
+          <div className="dc-login-card border border-[#E5E1D9] bg-white p-7 shadow-[0_18px_55px_rgba(20,36,58,0.06)] sm:p-9">
+            <div className="mb-8">
+              <div className="mb-5 flex items-center gap-2">
+                <span className="dc-line-y h-6 w-1 bg-[#C62828]" style={delay(300)} />
+                <span className={`${fLabel} dc-rise text-[10px] font-bold tracking-[0.22em] text-[#737B87]`} style={delay(400)}>READER MEMBERSHIP</span>
+              </div>
+              <h2 className={`${fHeadline} text-3xl font-bold tracking-tight text-[#14243A]`}>Welcome back.</h2>
+              <p className="dc-rise mt-3 text-sm leading-6 text-[#737B87]" style={delay(500)}>Sign in to continue your journey with independent journalism.</p>
+              <div className="mt-5 space-y-0.75">
+                <div className="dc-line-x h-px bg-[#14243A]" style={delay(600)} />
+                <div className="dc-line-x h-0.5 bg-[#14243A]" style={delay(700)} />
+              </div>
+            </div>
+
+            <form onSubmit={handleLogin} className="space-y-6">
+              <div className="dc-login-field" style={delay(750)}>
+                <label htmlFor="email" className={`${fLabel} mb-2 block text-xs font-semibold text-[#202733]`}>Email address</label>
+                <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className={inputClass} />
+              </div>
+
+              <div className="dc-login-field" style={delay(900)}>
+                <label htmlFor="password" className={`${fLabel} mb-2 block text-xs font-semibold text-[#202733]`}>Password</label>
+                <div className="relative">
+                  <input id="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" className={`${inputClass} pr-12`} />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#737B87] transition hover:text-[#14243A]">
+                    {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  </button>
+                </div>
+              </div>
+
+              {error && (
+                <div key={error} role="alert" className="dc-shake border border-red-200 bg-red-50 px-4 py-3 text-xs leading-5 text-red-700">{error}</div>
+              )}
+
+              {success && (
+                <div role="status" className="dc-rise flex items-start gap-3 border border-emerald-200 bg-emerald-50 px-4 py-4 text-xs leading-5 text-emerald-700">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /><span>{success}</span>
+                </div>
+              )}
+
+              <div className="dc-login-field" style={delay(1050)}>
+                <button type="submit" disabled={loading || Boolean(success)} className={`${fLabel} dc-btn flex w-full items-center justify-center gap-3 bg-[#C62828] px-5 py-3.5 text-sm font-semibold text-white transition duration-200 hover:bg-[#A91F1F] focus:outline-none focus:ring-2 focus:ring-[#C62828] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60`}>
+                  {loading ? (<><Loader2 size={17} className="animate-spin" />Signing in...</>) : (<>Sign in to your account<ArrowUpRight size={17} /></>)}
+                </button>
+              </div>
+            </form>
+
+            <div className="mt-8 border-t border-[#E8E5DF] pt-6 text-center">
+              <p className="text-xs text-[#737B87]">
+                New to The Daily Chronicle?
+                <Link href="/register" className="ml-1.5 font-bold text-[#C62828] hover:underline">Create an account</Link>
+              </p>
+            </div>
+          </div>
+
+          <div className={`${fLabel} dc-rise mt-6 flex items-center justify-center gap-2 text-[10px] font-medium tracking-wide text-[#8A8F98]`} style={delay(1200)}>
+            <ShieldCheck size={14} />YOUR INFORMATION IS PROTECTED
+          </div>
+          <p className={`${fLabel} dc-rise mt-3 text-center text-[10px] text-[#A0A5AD]`} style={delay(1300)}>© 2026 The Daily Chronicle. All rights reserved.</p>
+        </div>
+      </section>
+    </main>
+  );
+}

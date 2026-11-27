@@ -1,0 +1,281 @@
+
+/* 1. Fade and rise entrance */
+@keyframes dc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 2. Newspaper headline reveal */
+@keyframes dc-reveal {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* 3. Horizontal editorial line */
+@keyframes dc-line-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* 4. Vertical editorial line */
+@keyframes dc-line-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* 5. Moving news ticker */
+@keyframes dc-ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* 6. Orbiting editorial rings */
+@keyframes dc-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 7. Live news indicator */
+@keyframes dc-live {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(1.6);
+  }
+}
+
+/* 8. Form error shake */
+@keyframes dc-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+/* 9. Published success stamp */
+@keyframes dc-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.6) rotate(-16deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.9) rotate(-6deg);
+  }
+  80% {
+    transform: scale(1.04) rotate(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-6deg);
+  }
+}
+
+/* 10. Password requirement check */
+@keyframes dc-pop {
+  0% { transform: scale(0.4); }
+  60% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+/* 11. Button shine */
+@keyframes dc-shine {
+  from {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  to {
+    transform: translateX(320%) skewX(-20deg);
+  }
+}
+
+/* 12. Animated newspaper grid */
+@keyframes dc-grid {
+  from { background-position: 0 0; }
+  to { background-position: 48px 48px; }
+}
+
+/* =========================================
+   ANIMATION UTILITY CLASSES
+========================================= */
+
+.dc-rise {
+  animation: dc-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dc-reveal {
+  animation: dc-reveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dc-line-x {
+  transform-origin: left center;
+  animation: dc-line-x 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dc-line-y {
+  transform-origin: top center;
+  animation: dc-line-y 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dc-ticker {
+  animation: dc-ticker 32s linear infinite;
+}
+
+.dc-orbit {
+  animation: dc-orbit 38s linear infinite;
+}
+
+.dc-orbit-r {
+  animation: dc-orbit 52s linear infinite reverse;
+}
+
+.dc-live {
+  animation: dc-live 1.4s ease-in-out infinite;
+}
+
+.dc-shake {
+  animation: dc-shake 0.45s ease-in-out;
+}
+
+.dc-stamp {
+  animation: dc-stamp 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.15s both;
+}
+
+.dc-pop {
+  animation: dc-pop 0.35s ease-out;
+}
+
+.dc-grid {
+  animation: dc-grid 14s linear infinite;
+}
+
+/* =========================================
+   BUTTON SHINE EFFECT
+========================================= */
+
+.dc-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.dc-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 35%;
+  background: rgba(255, 255, 255, 0.28);
+  transform: translateX(-120%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.dc-btn:not(:disabled):hover::after {
+  animation: dc-shine 0.9s ease;
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-rise,
+  .dc-reveal,
+  .dc-line-x,
+  .dc-line-y,
+  .dc-ticker,
+  .dc-orbit,
+  .dc-orbit-r,
+  .dc-live,
+  .dc-shake,
+  .dc-stamp,
+  .dc-pop,
+  .dc-grid,
+  .dc-btn:not(:disabled):hover::after {
+    animation: none !important;
+  }
+}
+
+
+/* =========================================
+   LOGIN PAGE ANIMATIONS
+========================================= */
+
+@keyframes dc-login-card {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dc-input-focus {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes dc-login-glow {
+  0%, 100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 0.28;
+  }
+}
+
+.dc-login-card {
+  animation: dc-login-card 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dc-login-field {
+  animation: dc-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dc-login-glow {
+  animation: dc-login-glow 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-login-card,
+  .dc-login-field,
+  .dc-login-glow {
+    animation: none !important;
+  }
+}
+
