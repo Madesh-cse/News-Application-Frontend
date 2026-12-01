@@ -1,6 +1,5 @@
 
 import type { Article, ApiResponse } from "@/types/article.types";
-import { headers } from "next/headers";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -16,6 +15,21 @@ export interface ArticlePagination {
 export interface ArticleDiscoveryResponse {
   articles: Article[];
   pagination: ArticlePagination;
+}
+
+export interface RegionalNewsFilters {
+  page?: number;
+  limit?: number;
+  topic?:
+    | "politics"
+    | "government"
+    | "crime"
+    | "education"
+    | "business"
+    | "infrastructure"
+    | "other";
+  language?: "en" | "ta";
+  sort?: "latest" | "importance";
 }
 
 export interface ArticleFilters {
@@ -158,4 +172,47 @@ export async function getArticleBySlug(slug: string): Promise<Article | null> {
     );
   }
   return result.data;
+}
+
+// Tamil Nadu Regional News
+
+export async function getTamilNaduNews(filters: RegionalNewsFilters = {}): Promise<ArticleDiscoveryResponse> {
+  const params = new URLSearchParams();
+  params.set("page", String(filters.page ?? 1));
+  params.set("limit", String(filters.limit ?? 10));
+  params.set("sort", filters.sort ?? "latest");
+
+  if (filters.topic) {
+    params.set("topic", filters.topic);
+  }
+
+  if (filters.language) {
+    params.set("language", filters.language);
+  }
+
+  const response = await fetch(
+    getApiUrl(
+      `/articles/regional/tamil-nadu?${params.toString()}`
+    ),
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      cache: "no-store",
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok || !result.success) {
+    throw new Error(
+      result.message || "Failed to fetch Tamil Nadu news."
+    );
+  }
+
+  return {
+    articles: result.data,
+    pagination: result.pagination,
+  };
 }
