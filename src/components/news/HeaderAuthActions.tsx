@@ -1,8 +1,9 @@
+
 "use client";
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { UserRound } from "lucide-react";
+import { UserRound, BrainCircuit } from "lucide-react";
 import { useAuthStore } from "@/store/auth.store";
 
 export default function HeaderAuthActions() {
@@ -18,7 +19,6 @@ export default function HeaderAuthActions() {
     }
   }, [isInitialized, initializeAuth]);
 
-  // Prevent incorrect authentication links during initialization
   if (!isInitialized) {
     return <div className="h-6 w-24" aria-hidden="true" />;
   }
@@ -26,13 +26,23 @@ export default function HeaderAuthActions() {
   return (
     <div className="flex shrink-0 items-center gap-4">
       {isAuthenticated ? (
-        <Link
-          href="/profile"
-          className="flex items-center gap-2 text-[#14243A] transition hover:text-[#C62828]"
-        >
-          <UserRound size={14} />
-          My Profile
-        </Link>
+        <>
+          <Link
+            href="/research"
+            className="flex items-center gap-2 text-[#14243A] transition hover:text-[#C62828]"
+          >
+            <BrainCircuit size={16} />
+            AI Research
+          </Link>
+
+          <Link
+            href="/profile"
+            className="flex items-center gap-2 text-[#14243A] transition hover:text-[#C62828]"
+          >
+            <UserRound size={14} />
+            My Profile
+          </Link>
+        </>
       ) : (
         <>
           <Link

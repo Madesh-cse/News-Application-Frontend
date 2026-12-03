@@ -6,6 +6,7 @@ import { getArticleBySlug, getTrendingArticles, getArticlesByFilters } from "@/s
 import type { Article } from "@/types/article.types";
 import ArticleAccess from "@/components/news/ArticleAccess";
 import ReadingHistoryTracker from "@/components/reading-history/ReadingHistoryTracker";
+import AINewsPanel from "@/components/ai/AINewsPanel";
 
 export const instant = false;
 
@@ -535,6 +536,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
 
           <div className="mx-auto w-full max-w-3xl">
             <ArticleAccess slug={slug} description={description} initialContent={content}/>
+            <AINewsPanel articleId={article._id.toString()} />
             <AdSlot size="banner" className="mt-12" />
             <TopicTags tags={article.tags ?? []} />
             {article.isExternal && article.articleUrl && <OriginalSource url={article.articleUrl} sourceName={article.source?.name} />}
