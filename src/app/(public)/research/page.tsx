@@ -334,7 +334,7 @@ function CitationChip({ source }: { source: SourceItem }) {
       onFocus={() => setActive(source.index)}
       onBlur={() => setActive(null)}
     >
-      <SourceLink source={source} className={`${sans} inline-flex h-[18px] min-w-[18px] -translate-y-[3px] items-center justify-center rounded-full bg-[#E4EEF1] px-1 text-[10px] font-semibold text-[#1F5F6E] transition hover:bg-[#1F7A8C] hover:text-white ${focusRing}`}>
+      <SourceLink source={source} className={`${sans} inline-flex h-4.5 min-w-4.5 -translate-y-0.75 items-center justify-center rounded-full bg-[#E4EEF1] px-1 text-[10px] font-semibold text-[#1F5F6E] transition hover:bg-[#1F7A8C] hover:text-white ${focusRing}`}>
         {source.index}
       </SourceLink>
       <span role="tooltip" className={`${sans} pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 w-60 -translate-x-1/2 translate-y-1 rounded-lg bg-[#14243A] px-3 py-2 text-left text-xs font-normal leading-5 text-white opacity-0 shadow-lg transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100`}>
@@ -370,7 +370,7 @@ function AnswerBody({ answer, sources, sizeIndex }: { answer: string; sources: S
   const bodyClass = `${serif} ${size.text} ${size.leading} text-[#242932] transition-[font-size] duration-200`;
 
   return (
-    <div className="rs-dropcap max-w-[44rem] space-y-5">
+    <div className="rs-dropcap max-w-176 space-y-5">
       {parseBlocks(answer).map((block, index) => {
         if (block.type === "h") {
           return <h3 key={index} className={`${display} pt-3 text-[22px] font-bold leading-snug tracking-tight text-[#14181F]`}><InlineText text={block.text ?? ""} sources={sources} /></h3>;
@@ -407,7 +407,7 @@ function SourceAvatar({ source, size = 20 }: { source: SourceItem; size?: number
           loading="lazy"
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
-          className="shrink-0 rounded-full bg-[#F1F3F6] object-contain p-[3px]"
+          className="shrink-0 rounded-full bg-[#F1F3F6] object-contain p-0.75"
           style={box}
         />
       </>
@@ -425,7 +425,7 @@ function ResearchHeader({ tabs, action }: { tabs?: ReactNode; action?: ReactNode
   if (tabs) {
     return (
       <header className="sticky top-0 z-30 border-b border-[#E3E6EB] bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-3xl items-center gap-3 px-5 xl:max-w-[70rem]">
+        <div className="mx-auto flex max-w-3xl items-center gap-3 px-5 xl:max-w-280">
           <Link href="/news" aria-label="Back to newsroom" className={`${sans} flex h-9 w-9 shrink-0 lg:hidden items-center justify-center rounded-full text-[#5F6672] transition hover:bg-[#F1F3F6] hover:text-[#14181F] ${focusRing}`}>
             <ArrowLeft size={17} />
           </Link>
@@ -617,7 +617,7 @@ function HomeView(props: ComposerProps & { onPickSuggestion: (value: string) => 
 function TimelineItem({ active, children }: { active?: boolean; children: ReactNode }) {
   return (
     <div className="relative pl-7">
-      <span className={`absolute left-0 top-[10px] h-2.5 w-2.5 rounded-full ${active ? "rs-live-dot bg-[#1F7A8C]" : "bg-[#C9CFD8]"}`} />
+      <span className={`absolute left-0 top-2.5 h-2.5 w-2.5 rounded-full ${active ? "rs-live-dot bg-[#1F7A8C]" : "bg-[#C9CFD8]"}`} />
       {children}
     </div>
   );
@@ -637,7 +637,7 @@ function SourceRow({ source }: { source: SourceItem }) {
     <SourceLink source={source} className={`flex min-w-0 items-center gap-3 px-4 py-2.5 transition hover:bg-[#F6F7F9] ${focusRing}`}>
       <SourceAvatar source={source} />
       <span className={`${sans} min-w-0 flex-1 truncate text-[15px] text-[#14181F]`}>{source.title}</span>
-      <span className={`${sans} max-w-[9rem] shrink-0 truncate text-[13px] text-[#8A919C]`}>{sourceLabel(source)}</span>
+      <span className={`${sans} max-w-36 shrink-0 truncate text-[13px] text-[#8A919C]`}>{sourceLabel(source)}</span>
     </SourceLink>
   );
 }
@@ -696,7 +696,7 @@ function ProcessPanel({ question, options, sources, count, loading }: { question
                     {[0, 1, 2].map((item) => <div key={item} className="rs-shimmer h-5 w-full rounded-md" style={delay(item * 120)} />)}
                   </div>
                 ) : (
-                  <div className="mt-2.5 max-h-[22rem] divide-y divide-[#F1F3F6] overflow-y-auto rounded-2xl border border-[#E3E6EB] py-1">
+                  <div className="mt-2.5 max-h-88 divide-y divide-[#F1F3F6] overflow-y-auto rounded-2xl border border-[#E3E6EB] py-1">
                     {sources.map((source) => <SourceRow key={source.index} source={source} />)}
                   </div>
                 )}
@@ -717,7 +717,7 @@ function ProcessPanel({ question, options, sources, count, loading }: { question
 
 function AnswerSkeleton() {
   return (
-    <div className="mt-8 max-w-[44rem] space-y-3" aria-hidden="true">
+    <div className="mt-8 max-w-176 space-y-3" aria-hidden="true">
       <div className="rs-shimmer h-3.5 w-full rounded-full" />
       <div className="rs-shimmer h-3.5 w-11/12 rounded-full" />
       <div className="rs-shimmer h-3.5 w-4/5 rounded-full" />
@@ -871,7 +871,7 @@ function SourcesTab({ sources, result }: { sources: SourceItem[]; result: Resear
                       loading="lazy"
                       referrerPolicy="no-referrer"
                       onError={(event) => { event.currentTarget.style.display = "none"; }}
-                      className="hidden h-[88px] w-[88px] shrink-0 rounded-lg border border-[#E3E6EB] object-cover sm:block"
+                      className="hidden h-22 w-22 shrink-0 rounded-lg border border-[#E3E6EB] object-cover sm:block"
                     />
                   </>
                 )}
@@ -915,7 +915,7 @@ function ImagesTab({ images }: { images: ResearchImage[] }) {
             rel="noopener noreferrer"
             className={`${panel} group overflow-hidden transition hover:border-[#1F7A8C]/50 ${focusRing}`}
           >
-            <div className="aspect-[4/3] overflow-hidden bg-[#F1F3F6]">
+            <div className="aspect-4/3 overflow-hidden bg-[#F1F3F6]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={image.url}
@@ -1101,7 +1101,7 @@ function ResearchRail({ result, sources, images, loading, onViewSources, onViewI
           <div className="-mx-2.5 space-y-0.5">
             {sources.slice(0, 6).map((source) => (
               <SourceLink key={source.index} source={source} className={`flex min-w-0 items-start gap-2.5 rounded-lg border px-2.5 py-2 transition ${focusRing} ${active === source.index ? "border-[#1F7A8C]/60 bg-[#E4EEF1]/60" : "border-transparent hover:bg-[#F6F7F9]"}`}>
-                <span className={`${sans} mt-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#E4EEF1] px-1 text-[10px] font-semibold text-[#1F5F6E]`}>{source.index}</span>
+                <span className={`${sans} mt-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[#E4EEF1] px-1 text-[10px] font-semibold text-[#1F5F6E]`}>{source.index}</span>
                 <span className="min-w-0 flex-1">
                   <span className={`${sans} line-clamp-2 text-[13px] leading-5 text-[#14181F]`}>{source.title}</span>
                   <span className={`${sans} mt-0.5 block truncate text-[11px] text-[#8A919C]`}>{sourceLabel(source)}</span>
@@ -1116,7 +1116,7 @@ function ResearchRail({ result, sources, images, loading, onViewSources, onViewI
         <RailSection icon={ImageIcon} title="Images" action={images.length > 4 ? <button type="button" onClick={onViewImages} className={linkButton}>View all {images.length}</button> : undefined}>
           <div className="grid grid-cols-2 gap-2">
             {images.slice(0, 4).map((image, index) => (
-              <button key={`${image.url}-${index}`} type="button" onClick={onViewImages} className={`aspect-[4/3] overflow-hidden rounded-lg bg-[#F1F3F6] ${focusRing}`}>
+              <button key={`${image.url}-${index}`} type="button" onClick={onViewImages} className={`aspect-4/3 overflow-hidden rounded-lg bg-[#F1F3F6] ${focusRing}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={image.url} alt={image.description || `Research image ${index + 1}`} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover transition duration-300 hover:scale-105" />
               </button>
@@ -1186,7 +1186,7 @@ function ThreadView({ question, loading, result, sources, options, activeTab, co
 
   return (
     <SourceFocusContext.Provider value={focusValue}>
-      <div className="mx-auto w-full max-w-3xl flex-1 px-5 pb-10 pt-8 xl:grid xl:max-w-[70rem] xl:grid-cols-[minmax(0,1fr)_280px] xl:items-start xl:gap-10">
+      <div className="mx-auto w-full max-w-3xl flex-1 px-5 pb-10 pt-8 xl:grid xl:max-w-280 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-start xl:gap-10">
         <div className="min-w-0">
           <div className="rs-rise flex justify-end">
             <h1 className={`${display} max-w-[85%] rounded-3xl bg-[#F1F3F6] px-5 py-3 text-[22px] font-medium leading-8 text-[#14181F]`}>{shownQuestion}</h1>
@@ -1412,8 +1412,8 @@ export default function ResearchPage() {
         {inThread ? (
           <>
             <ThreadView question={submittedQuestion} loading={loading} result={result} sources={sources} options={submittedOptions} activeTab={activeTab} copied={copied} resultKey={resultKey} animate={animateAnswer} onCopy={handleCopy} onNewSearch={handleNewSearch} onTabChange={setActiveTab} onAsk={handleAsk} />
-            <div className="sticky bottom-0 z-20 bg-gradient-to-t from-white via-white/95 to-transparent pb-5 pt-6">
-              <div className="mx-auto max-w-3xl px-5 xl:grid xl:max-w-[70rem] xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-10">
+            <div className="sticky bottom-0 z-20 bg-linear-to-t from-white via-white/95 to-transparent pb-5 pt-6">
+              <div className="mx-auto max-w-3xl px-5 xl:grid xl:max-w-280 xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-10">
                 <div className="min-w-0">
                   <Composer {...composerProps} compact />
                 </div>
