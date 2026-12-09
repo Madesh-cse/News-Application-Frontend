@@ -90,7 +90,7 @@ function PerformanceOverview() {
 
 function EditorialInsights() {
   return (
-    <section className="flex min-h-[220px] items-center justify-center rounded-xl border border-dashed border-[#D5D8DE] bg-white p-8">
+    <section className="flex min-h-55 items-center justify-center rounded-xl border border-dashed border-[#D5D8DE] bg-white p-8">
       <div className="max-w-md text-center">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#FCEEEE] text-[#C62828]">
           <span className="font-serif text-2xl font-bold">DC</span>
