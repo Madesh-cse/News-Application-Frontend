@@ -118,6 +118,10 @@ function ProfileHeader() {
               <Bookmark size={13} />
               Saved Articles
             </Link>
+            <Link href="/personalized" className="inline-flex items-center gap-2 text-[#14243A] transition hover:text-[#C62828]">
+              <Bookmark size={13} />
+              personalized Feed
+            </Link>
             <span className="hidden items-center gap-2 sm:flex">
               <span className="h-1.5 w-1.5 rounded-full bg-[#C62828]" />
               Reader membership
