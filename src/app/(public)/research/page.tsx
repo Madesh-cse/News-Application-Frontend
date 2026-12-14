@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowUp, Check, ChevronDown, Clock3, Copy, ExternalLink, Globe, Image as ImageIcon, Link2, LockKeyhole, Newspaper, Plus, Search, SlidersHorizontal, Sparkles, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowUp, Check, ChevronDown, Clock3, Copy, ExternalLink, Globe, Image as ImageIcon, Link2, LockKeyhole, Menu, Newspaper, Plus, Search, SlidersHorizontal, Sparkles, X, type LucideIcon } from "lucide-react";
 import { Inter, Libre_Caslon_Text, Playfair_Display } from "next/font/google";
 import { useAuthStore } from "@/store/auth.store";
 import { askResearchQuestion } from "@/services/research.service";
@@ -22,7 +22,7 @@ const fontVars = `${inter.variable} ${playfair.variable} ${caslon.variable}`;
 const panel = "rounded-xl border border-[#E3E6EB] bg-white";
 const sectionLabel = `${sans} text-[13px] font-semibold text-[#5F6672]`;
 const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F7A8C]/40";
-const selectClass = `${sans} w-full rounded-lg border border-[#E3E6EB] bg-white px-3 py-2.5 text-sm text-[#14181F] outline-none transition focus:border-[#1F7A8C] focus:ring-2 focus:ring-[#1F7A8C]/15 disabled:opacity-50`;
+const selectClass = `${sans} w-full rounded-lg border border-[#E3E6EB] bg-white px-3 py-2.5 text-base text-[#14181F] outline-none transition focus:border-[#1F7A8C] focus:ring-2 focus:ring-[#1F7A8C]/15 disabled:opacity-50 sm:text-sm`;
 const ghostButton = `${sans} inline-flex items-center gap-2 rounded-full border border-[#E3E6EB] bg-white px-3.5 py-2 text-[13px] font-medium text-[#3C424D] transition hover:border-[#C9CFD8] hover:bg-[#F1F3F6] ${focusRing}`;
 
 const DEFAULT_OPTIONS: ResearchOptions = {
@@ -267,6 +267,14 @@ function parseBlocks(answer: string): Block[] {
   return blocks;
 }
 
+function extractTopics(answer: string) {
+  return parseBlocks(answer)
+    .filter((block) => block.type === "h")
+    .map((block) => (block.text ?? "").replace(/\*\*/g, "").replace(/[:：]\s*$/, ""))
+    .filter(Boolean)
+    .slice(0, 3);
+}
+
 /* Keeps half-streamed markdown ("**bol", "[1") from flashing as raw symbols. */
 function closeMarkdown(text: string) {
   let value = text.replace(/\[\d*$/, "");
@@ -337,7 +345,7 @@ function CitationChip({ source }: { source: SourceItem }) {
       <SourceLink source={source} className={`${sans} inline-flex h-4.5 min-w-4.5 -translate-y-0.75 items-center justify-center rounded-full bg-[#E4EEF1] px-1 text-[10px] font-semibold text-[#1F5F6E] transition hover:bg-[#1F7A8C] hover:text-white ${focusRing}`}>
         {source.index}
       </SourceLink>
-      <span role="tooltip" className={`${sans} pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 w-60 -translate-x-1/2 translate-y-1 rounded-lg bg-[#14243A] px-3 py-2 text-left text-xs font-normal leading-5 text-white opacity-0 shadow-lg transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100`}>
+      <span role="tooltip" className={`${sans} pointer-events-none absolute hidden sm:block bottom-full left-1/2 z-30 mb-2 w-60 -translate-x-1/2 translate-y-1 rounded-lg bg-[#14243A] px-3 py-2 text-left text-xs font-normal leading-5 text-white opacity-0 shadow-lg transition duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100`}>
         <span className="line-clamp-2 font-medium">{source.title}</span>
         <span className="mt-0.5 block text-[11px] text-white/60">{sourceLabel(source)}</span>
       </span>
@@ -421,15 +429,19 @@ function SourceAvatar({ source, size = 20 }: { source: SourceItem; size?: number
   );
 }
 
-function ResearchHeader({ tabs, action }: { tabs?: ReactNode; action?: ReactNode }) {
+function ResearchHeader({ tabs, action, onMenuClick }: { tabs?: ReactNode; action?: ReactNode; onMenuClick?: () => void }) {
+  const menuButton = onMenuClick && (
+    <button type="button" onClick={onMenuClick} aria-label="Open search history" className={`${sans} flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#14181F] transition hover:bg-[#F1F3F6] lg:hidden ${focusRing}`}>
+      <Menu size={20} />
+    </button>
+  );
+
   if (tabs) {
     return (
       <header className="sticky top-0 z-30 border-b border-[#E3E6EB] bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-3xl items-center gap-3 px-5 xl:max-w-280">
-          <Link href="/news" aria-label="Back to newsroom" className={`${sans} flex h-9 w-9 shrink-0 lg:hidden items-center justify-center rounded-full text-[#5F6672] transition hover:bg-[#F1F3F6] hover:text-[#14181F] ${focusRing}`}>
-            <ArrowLeft size={17} />
-          </Link>
-          <div className="min-w-0 flex-1 overflow-x-auto">{tabs}</div>
+        <div className="mx-auto flex max-w-3xl items-center gap-2 px-3 sm:gap-3 sm:px-5 xl:max-w-280">
+          {menuButton}
+          <div className="min-w-0 flex-1 overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden">{tabs}</div>
           {action}
         </div>
       </header>
@@ -438,16 +450,19 @@ function ResearchHeader({ tabs, action }: { tabs?: ReactNode; action?: ReactNode
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#E3E6EB] bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-4xl items-center justify-between px-5 py-3">
-        <Link href="/news" className={`${sans} inline-flex items-center gap-2 text-sm text-[#5F6672] transition hover:text-[#14181F] ${focusRing}`}>
-          <ArrowLeft size={15} />
-          Newsroom
-        </Link>
+      <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-3 py-3 sm:px-5">
+        <div className="flex min-w-0 items-center gap-1">
+          {menuButton}
+          <Link href="/news" className={`${sans} items-center gap-2 text-sm text-[#5F6672] transition hover:text-[#14181F] ${onMenuClick ? "hidden sm:inline-flex" : "inline-flex"} ${focusRing}`}>
+            <ArrowLeft size={15} />
+            Newsroom
+          </Link>
+        </div>
         <p className={`${sans} flex items-center gap-2 text-sm font-semibold text-[#14181F]`}>
           <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#14243A] text-white"><Sparkles size={13} /></span>
           Chronicle Research
         </p>
-        <span className="w-16" aria-hidden="true" />
+        <span className={onMenuClick ? "w-9 sm:w-16" : "w-16"} aria-hidden="true" />
       </div>
     </header>
   );
@@ -742,7 +757,7 @@ function ResultTabs({ active, sourceCount, imageCount, onChange }: { active: Res
             role="tab"
             aria-selected={selected}
             onClick={() => onChange(value)}
-            className={`${sans} relative inline-flex shrink-0 items-center gap-2 px-3 py-4 text-[15px] font-medium transition ${focusRing} ${selected ? "text-[#14181F]" : "text-[#5F6672] hover:text-[#14181F]"}`}
+            className={`${sans} relative inline-flex shrink-0 items-center gap-2 px-2.5 py-3.5 text-sm font-medium transition sm:px-3 sm:py-4 sm:text-[15px] ${focusRing} ${selected ? "text-[#14181F]" : "text-[#5F6672] hover:text-[#14181F]"}`}
           >
             <Icon size={16} className={selected ? "text-[#1F7A8C]" : ""} />
             {label}
@@ -805,7 +820,7 @@ function AnswerTab({ result, sources, copied, onCopy, onNewSearch, animate }: { 
             <Plus size={14} />
             New search
           </button>
-          <p className={`${sans} ml-auto text-xs text-[#8A919C]`}>AI can make mistakes. Check important details against the sources.</p>
+          <p className={`${sans} w-full text-xs text-[#8A919C] sm:ml-auto sm:w-auto`}>AI can make mistakes. Check important details against the sources.</p>
         </div>
       )}
     </div>
@@ -871,7 +886,7 @@ function SourcesTab({ sources, result }: { sources: SourceItem[]; result: Resear
                       loading="lazy"
                       referrerPolicy="no-referrer"
                       onError={(event) => { event.currentTarget.style.display = "none"; }}
-                      className="hidden h-22 w-22 shrink-0 rounded-lg border border-[#E3E6EB] object-cover sm:block"
+                      className="h-16 w-16 shrink-0 rounded-lg border border-[#E3E6EB] object-cover sm:h-22 sm:w-22"
                     />
                   </>
                 )}
@@ -906,7 +921,7 @@ function ImagesTab({ images }: { images: ResearchImage[] }) {
         <p className={`${sans} mt-1 text-sm text-[#8A919C]`}>Visual references related to your research question.</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         {images.map((image, index) => (
           <a
             key={`${image.url}-${index}`}
@@ -993,12 +1008,17 @@ function DetailsTab({ result, options }: { result: ResearchResult; options: Rese
   );
 }
 
-function HistorySidebar({ history, activeId, disabled, onNew, onSelect, onDelete, onClear }: { history: HistoryEntry[]; activeId: string | null; disabled: boolean; onNew: () => void; onSelect: (entry: HistoryEntry) => void; onDelete: (id: string) => void; onClear: () => void }) {
+function HistorySidebar({ history, activeId, disabled, isOpen, onClose, onNew, onSelect, onDelete, onClear }: { history: HistoryEntry[]; activeId: string | null; disabled: boolean; isOpen: boolean; onClose: () => void; onNew: () => void; onSelect: (entry: HistoryEntry) => void; onDelete: (id: string) => void; onClear: () => void }) {
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-[#E3E6EB] bg-white lg:flex" aria-label="Research history">
-      <div className="flex items-center gap-2.5 px-5 pb-3 pt-5">
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#14243A] text-white"><Sparkles size={14} /></span>
-        <span className={`${display} text-base font-bold text-[#14181F]`}>Chronicle Research</span>
+    <aside className={`fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-[#E3E6EB] bg-white transition-[transform,visibility] duration-300 lg:visible lg:z-40 lg:w-64 lg:max-w-none lg:translate-x-0 lg:shadow-none ${isOpen ? "visible translate-x-0 shadow-xl" : "invisible -translate-x-full"}`} aria-label="Research history">
+      <div className="flex items-center justify-between gap-2 px-5 pb-3 pt-5">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#14243A] text-white"><Sparkles size={14} /></span>
+          <span className={`${display} text-base font-bold text-[#14181F]`}>Chronicle Research</span>
+        </div>
+        <button type="button" onClick={onClose} aria-label="Close history" className={`flex h-8 w-8 items-center justify-center rounded-full text-[#5F6672] transition hover:bg-[#F1F3F6] lg:hidden ${focusRing}`}>
+          <X size={18} />
+        </button>
       </div>
 
       <div className="px-4 pb-3">
@@ -1057,6 +1077,24 @@ function HistorySidebar({ history, activeId, disabled, onNew, onSelect, onDelete
   );
 }
 
+function GoDeeper({ answer, onAsk }: { answer: string; onAsk: (question: string) => void }) {
+  const topics = useMemo(() => extractTopics(answer), [answer]);
+  if (topics.length === 0) return null;
+
+  return (
+    <section className="mt-8 xl:hidden">
+      <p className={`${sectionLabel} mb-2.5 flex items-center gap-2`}><Sparkles size={14} />Go deeper</p>
+      <ul className="flex flex-wrap gap-2">
+        {topics.map((topic) => (
+          <li key={topic}>
+            <button type="button" onClick={() => onAsk(`Tell me more about ${topic}`)} className={`${sans} rounded-full border border-[#E3E6EB] bg-white px-3.5 py-2 text-left text-[13px] leading-5 text-[#3C424D] transition hover:border-[#14243A]/40 hover:bg-[#F6F7F9] ${focusRing}`}>{topic}</button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function RailSection({ icon: Icon, title, action, children }: { icon: LucideIcon; title: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section className="rs-fade">
@@ -1078,10 +1116,7 @@ function ResearchRail({ result, sources, images, loading, onViewSources, onViewI
     return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
   }, [sources]);
 
-  const topics = useMemo(
-    () => (result ? parseBlocks(result.answer).filter((block) => block.type === "h").map((block) => (block.text ?? "").replace(/\*\*/g, "").replace(/[:：]\s*$/, "")).filter(Boolean).slice(0, 3) : []),
-    [result],
-  );
+  const topics = useMemo(() => (result ? extractTopics(result.answer) : []), [result]);
 
   if (loading || !result) {
     return (
@@ -1189,7 +1224,7 @@ function ThreadView({ question, loading, result, sources, options, activeTab, co
       <div className="mx-auto w-full max-w-3xl flex-1 px-5 pb-10 pt-8 xl:grid xl:max-w-280 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-start xl:gap-10">
         <div className="min-w-0">
           <div className="rs-rise flex justify-end">
-            <h1 className={`${display} max-w-[85%] rounded-3xl bg-[#F1F3F6] px-5 py-3 text-[22px] font-medium leading-8 text-[#14181F]`}>{shownQuestion}</h1>
+            <h1 className={`${display} max-w-[85%] rounded-3xl bg-[#F1F3F6] px-4 py-2.5 text-lg font-medium leading-7 text-[#14181F] sm:px-5 sm:py-3 sm:text-[22px] sm:leading-8`}>{shownQuestion}</h1>
           </div>
 
           {/* Stays mounted so switching tabs never replays the streaming animation. */}
@@ -1200,6 +1235,7 @@ function ThreadView({ question, loading, result, sources, options, activeTab, co
             ) : (
               <div className="mt-8">
                 <AnswerTab key={resultKey} result={result} sources={sources} copied={copied} onCopy={onCopy} onNewSearch={onNewSearch} animate={animate} />
+                <GoDeeper answer={result.answer} onAsk={onAsk} />
               </div>
             )}
           </div>
@@ -1251,10 +1287,33 @@ export default function ResearchPage() {
   const [activeHistoryId, setActiveHistoryId] = useState<string | null>(null);
   const [resultKey, setResultKey] = useState(0);
   const [animateAnswer, setAnimateAnswer] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   useEffect(() => {
     setHistory(loadHistory());
   }, []);
+
+  useEffect(() => {
+    if (!isSidebarOpen) return;
+
+    const handleKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") setIsSidebarOpen(false);
+    };
+    const media = window.matchMedia("(min-width: 1024px)");
+    const handleResize = () => {
+      if (media.matches) setIsSidebarOpen(false);
+    };
+
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKey);
+    media.addEventListener("change", handleResize);
+
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKey);
+      media.removeEventListener("change", handleResize);
+    };
+  }, [isSidebarOpen]);
 
   const updateOption: UpdateOption = (key, value) => {
     setOptions((previous) => ({
@@ -1337,6 +1396,7 @@ export default function ResearchPage() {
     setAnimateAnswer(false);
     setResultKey((value) => value + 1);
     setActiveHistoryId(entry.id);
+    setIsSidebarOpen(false);
   };
 
   const handleDeleteHistory = (id: string) => {
@@ -1370,6 +1430,7 @@ export default function ResearchPage() {
     setSubmittedQuestion("");
     setActiveTab("answer");
     setActiveHistoryId(null);
+    setIsSidebarOpen(false);
   };
 
   const sources = useMemo(() => (result ? readSources(result) : []), [result]);
@@ -1378,7 +1439,7 @@ export default function ResearchPage() {
 
   if (!isInitialized) {
     return (
-      <main className={`${fontVars} ${sans} flex min-h-screen items-center justify-center bg-white`}>
+      <main className={`${fontVars} ${sans} flex min-h-dvh items-center justify-center bg-white`}>
         <style>{animationStyles}</style>
         <p className="flex items-center gap-2 text-sm text-[#5F6672]"><span className="rs-live-dot h-1.5 w-1.5 rounded-full bg-[#1F7A8C]" />Checking your session...</p>
       </main>
@@ -1387,7 +1448,7 @@ export default function ResearchPage() {
 
   if (!isAuthenticated) {
     return (
-      <main className={`${fontVars} ${sans} flex min-h-screen flex-col bg-white`}>
+      <main className={`${fontVars} ${sans} flex min-h-dvh flex-col bg-white`}>
         <style>{animationStyles}</style>
         <ResearchHeader />
         <CenteredMessage icon={LockKeyhole} title="Sign in to use Chronicle Research" text="Sign in to research news articles and discover information from the wider web.">
@@ -1398,21 +1459,26 @@ export default function ResearchPage() {
   }
 
   return (
-    <main className={`${fontVars} ${sans} relative isolate min-h-screen bg-white text-[#14181F]`}>
+    <main className={`${fontVars} ${sans} relative isolate min-h-dvh bg-white text-[#14181F]`}>
       <style>{animationStyles}</style>
 
-      <HistorySidebar history={history} activeId={activeHistoryId} disabled={loading} onNew={handleNewSearch} onSelect={handleRestore} onDelete={handleDeleteHistory} onClear={handleClearHistory} />
+      {isSidebarOpen && (
+        <button type="button" aria-label="Close history" onClick={() => setIsSidebarOpen(false)} className="rs-fade fixed inset-0 z-40 bg-black/30 lg:hidden" />
+      )}
 
-      <div className="flex min-h-screen flex-col lg:pl-64">
+      <HistorySidebar history={history} activeId={activeHistoryId} disabled={loading} isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} onNew={handleNewSearch} onSelect={handleRestore} onDelete={handleDeleteHistory} onClear={handleClearHistory} />
+
+      <div className="flex min-h-dvh flex-col lg:pl-64">
         <ResearchHeader
+          onMenuClick={() => setIsSidebarOpen(true)}
           tabs={result && !loading ? <ResultTabs active={activeTab} sourceCount={sources.length} imageCount={result.images?.length ?? 0} onChange={setActiveTab} /> : undefined}
-          action={result && !loading ? <button type="button" onClick={handleNewSearch} className={`${ghostButton} shrink-0 lg:hidden`}><Plus size={14} />New search</button> : undefined}
+          action={result && !loading ? <button type="button" onClick={handleNewSearch} aria-label="New search" className={`${ghostButton} shrink-0 px-3 sm:px-3.5 lg:hidden`}><Plus size={14} /><span className="hidden sm:inline">New search</span></button> : undefined}
         />
 
         {inThread ? (
           <>
             <ThreadView question={submittedQuestion} loading={loading} result={result} sources={sources} options={submittedOptions} activeTab={activeTab} copied={copied} resultKey={resultKey} animate={animateAnswer} onCopy={handleCopy} onNewSearch={handleNewSearch} onTabChange={setActiveTab} onAsk={handleAsk} />
-            <div className="sticky bottom-0 z-20 bg-linear-to-t from-white via-white/95 to-transparent pb-5 pt-6">
+            <div className="sticky bottom-0 z-20 bg-linear-to-t from-white via-white/95 to-transparent pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-6">
               <div className="mx-auto max-w-3xl px-5 xl:grid xl:max-w-280 xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-10">
                 <div className="min-w-0">
                   <Composer {...composerProps} compact />
